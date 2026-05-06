@@ -1,0 +1,32 @@
+import http from 'http';
+import path from 'path';
+import { serveStatic } from './utils/serveStatic.js';
+import { getData } from './utils/getData.js';
+import { handleGet, handlePost, handleNews } from './handlers/routeHandlers.js';
+
+const PORT = 8000;
+
+const __dirname = import.meta.dirname;
+
+console.log(await getData());
+
+const server = http.createServer(async (req, res) => {
+    if (req.url === '/api') {
+        if (req.method === 'GET') {
+            return handleGet(req, res);
+        }
+        else if (req.method === 'POST') {
+            return handlePost(req, res);
+        }
+    }
+    else if (req.url === '/api/news') {
+        return handleNews(req, res);
+    }
+    else if (!req.url.startsWith('/api')) {
+        return await serveStatic(req, res, __dirname);
+    }
+});
+
+server.listen(PORT, () => {
+    console.log(`Server is running on http://localhost:${PORT}`);
+});
